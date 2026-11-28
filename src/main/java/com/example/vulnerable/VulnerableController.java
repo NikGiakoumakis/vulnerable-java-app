@@ -267,7 +267,11 @@ public class VulnerableController {
             Object obj = ois.readObject();
             ois.close();
 
-            response.put("result", obj.toString());
+        if(obj != null){
+        response.put("result", obj.toString());
+        } else {
+        response.put("result", "null");
+        }
         } catch (Exception e) {
             response.put("error", e.getMessage());
         }
