@@ -19,6 +19,8 @@ import java.sql.*;
 import java.util.*;
 import java.nio.file.Path;
 import org.springframework.web.util.HtmlUtils;
+import java.io.ByteArrayInputStream;
+
 
 /**
  * Intentionally Vulnerable REST Controller
@@ -229,14 +231,39 @@ public class VulnerableController {
         return response;
     }
 
-    // VULNERABILITY: Insecure Deserialization (CWE-502)
+    
+    
+    
+    private static final class SecureObjectInputStream extends ObjectInputStream {
+
+        SecureObjectInputStream(InputStream in) throws IOException {
+            super(in);
+        }
+        
+        @Override
+        protected Class<?> resolveClass(ObjectStreamClass desc) throws IOException, ClassNotFoundException {
+
+            List<String> approvedClasses = new ArrayList<String>();
+             approvedClasses.add(String.class.getName());
+             approvedClasses.add(Integer.class.getName());
+             approvedClasses.add(ArrayList.class.getName());
+             
+            if (!approvedClasses.contains(desc.getName())) {
+                throw new InvalidClassException("Unauthorized deserialization", desc.getName());
+                }
+
+            return super.resolveClass(desc);
+            }
+        }
+    
+
     @PostMapping("/deserialize")
     public Map<String, Object> deserialize(@RequestBody byte[] data) {
         Map<String, Object> response = new HashMap<>();
         try {
             // Vulnerable: Deserializing untrusted data
             ByteArrayInputStream bis = new ByteArrayInputStream(data);
-            ObjectInputStream ois = new ObjectInputStream(bis);
+            ObjectInputStream ois = new SecureObjectInputStream(bis);
             Object obj = ois.readObject();
             ois.close();
 
