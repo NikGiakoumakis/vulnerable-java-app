@@ -34,12 +34,12 @@ public class VulnerableApplication {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
-                        .allowedOrigins("*")  // Allows any origin
-                        .allowedMethods("*")  // Allows all HTTP methods
-                        .allowedHeaders("*")  // Allows all headers
+                registry.addMapping("/api/**")
+                        .allowedOrigins("http://localhost:3000")  // Allows any origin
+                        .allowedMethods("GET", "POST", "PUT", "DELETE")  // Allows all HTTP methods
+                        .allowedHeaders("Content-Type", "Authorization")  // Allows all headers
                         .allowCredentials(true);  // Dangerous with wildcard origin
-            }
+            }   
         };
     }
 }
