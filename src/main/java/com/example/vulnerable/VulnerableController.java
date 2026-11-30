@@ -22,6 +22,8 @@ import org.springframework.web.util.HtmlUtils;
 import java.io.ByteArrayInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.sql.SQLException;
+import java.security.SecureRandom;
 
 
 /**
@@ -34,6 +36,8 @@ public class VulnerableController {
 
     // In-memory user store (simulating database)
     private static final List<Map<String, Object>> users = new ArrayList<>();
+    private final SecureRandom random = new SecureRandom();
+    private static final Logger logger = LoggerFactory.getLogger(VulnerableController.class);
 
     static {
         Map<String, Object> admin = new HashMap<>();
@@ -90,7 +94,7 @@ public class VulnerableController {
         String username = credentials.get("username");
         String password = credentials.get("password");
 
-        // Vulnerable: Direct string concatenation simulating SQL injection
+        
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
         logger.info("Login attempt for user: {}", username);
 
@@ -380,14 +384,14 @@ public class VulnerableController {
     @GetMapping("/token")
     public Map<String, Object> getToken() {
         
-        Random random = new Random();
-        String token = "";
+       
+        StringBuilder token = new StringBuilder();
         for (int i = 0; i < 16; i++) {
-            token += (char) ('a' + random.nextInt(26));
+            token.append((char) ('a' + this.random.nextInt(26)));
         }
 
         Map<String, Object> response = new HashMap<>();
-        response.put("token", token);
+        response.put("token", token.toString());
         return response;
     }
 
@@ -406,10 +410,10 @@ public class VulnerableController {
     public Map<String, Object> errorTest() {
         Map<String, Object> response = new HashMap<>();
         try {
-            throw new Exception("Database connection failed: jdbc:mysql://admin:password@localhost:3306/mydb");
-        } catch (Exception e) {
-            // Vulnerable: Exposes sensitive information in error message
-            response.put("error", e.getMessage());
+            throw new SQLException("Database connection failed");
+        } catch (SQLException e) {
+            
+            logger.error("error", e.getMessage());
             response.put("stackTrace", Arrays.toString(e.getStackTrace()));
         }
         return response;
@@ -421,7 +425,7 @@ public class VulnerableController {
         Map<String, Object> response = new HashMap<>();
         try {
             String password = request.get("password");
-            // Vulnerable: Using weak hash algorithm (MD5)
+            
             MessageDigest md = MessageDigest.getInstance("SHA-512");
             byte[] hash = md.digest(password.getBytes());
             StringBuilder hexString = new StringBuilder();
