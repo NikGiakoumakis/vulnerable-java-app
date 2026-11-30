@@ -20,6 +20,8 @@ import java.util.*;
 import java.nio.file.Path;
 import org.springframework.web.util.HtmlUtils;
 import java.io.ByteArrayInputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 /**
@@ -90,7 +92,7 @@ public class VulnerableController {
 
         // Vulnerable: Direct string concatenation simulating SQL injection
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-        System.out.println("Query: " + query);  // This would be vulnerable in real SQL
+        logger.info("Login attempt for user: {}", username);
 
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
@@ -114,7 +116,7 @@ public class VulnerableController {
     public Map<String, Object> executeCommand(@RequestParam String cmd) {
         Map<String, Object> response = new HashMap<>();
         try {
-            // Vulnerable: User input directly in shell command
+           
             List<String> allowedCmds = new ArrayList<String>();
             allowedCmds.add("/usr/bin/ls");
             allowedCmds.add("/usr/bin/date");
@@ -168,7 +170,7 @@ public class VulnerableController {
         Map<String, Object> response = new HashMap<>();
         Path basePath = Path.of(System.getProperty("user.dir"), "uploads").toAbsolutePath().normalize();
         try {
-            // Vulnerable: No file type validation, no size limits
+            
             Path filePath = basePath.resolve(filename).normalize();
             if(!filePath.startsWith(basePath)){
                 response.put("error", "Wrong target directory");
@@ -187,7 +189,7 @@ public class VulnerableController {
     // VULNERABILITY: Cross-Site Scripting (XSS) (CWE-79)
     @GetMapping("/search")
     public String search(@RequestParam String query) {
-        // Vulnerable: Reflects user input without sanitization
+        
         String safeQuery = HtmlUtils.htmlEscape(query);
         return "<h1>Search Results for: " + safeQuery + "</h1>";
     }
