@@ -23,6 +23,7 @@ import java.io.ByteArrayInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.sql.SQLException;
+import java.security.SecureRandom;
 
 
 /**
@@ -35,6 +36,8 @@ public class VulnerableController {
 
     // In-memory user store (simulating database)
     private static final List<Map<String, Object>> users = new ArrayList<>();
+    private final SecureRandom random = new SecureRandom();
+    private static final Logger logger = LoggerFactory.getLogger(VulnerableController.class);
 
     static {
         Map<String, Object> admin = new HashMap<>();
@@ -381,14 +384,14 @@ public class VulnerableController {
     @GetMapping("/token")
     public Map<String, Object> getToken() {
         
-        Random random = new Random();
-        String token = "";
+       
+        StringBuilder token = new StringBuilder();
         for (int i = 0; i < 16; i++) {
-            token += (char) ('a' + random.nextInt(26));
+            token.append((char) ('a' + this.random.nextInt(26)));
         }
 
         Map<String, Object> response = new HashMap<>();
-        response.put("token", token);
+        response.put("token", token.toString());
         return response;
     }
 
@@ -409,7 +412,7 @@ public class VulnerableController {
         try {
             throw new SQLException("Database connection failed");
         } catch (SQLException e) {
-            // Vulnerable: Exposes sensitive information in error message
+            
             logger.error("error", e.getMessage());
             response.put("stackTrace", Arrays.toString(e.getStackTrace()));
         }
@@ -422,7 +425,7 @@ public class VulnerableController {
         Map<String, Object> response = new HashMap<>();
         try {
             String password = request.get("password");
-            // Vulnerable: Using weak hash algorithm (MD5)
+            
             MessageDigest md = MessageDigest.getInstance("SHA-512");
             byte[] hash = md.digest(password.getBytes());
             StringBuilder hexString = new StringBuilder();
