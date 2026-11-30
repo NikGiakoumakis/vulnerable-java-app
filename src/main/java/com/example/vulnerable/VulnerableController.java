@@ -96,7 +96,7 @@ public class VulnerableController {
 
         
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-        logger.info("Login attempt for user: {}", username);
+        logger.info("Login attempt for user: {}");
 
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
