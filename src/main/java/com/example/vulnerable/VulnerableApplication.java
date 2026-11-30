@@ -24,7 +24,6 @@ public class VulnerableApplication {
 
     public static void main(String[] args) {
         // VULNERABILITY: Debug logging enabled
-        System.setProperty("logging.level.root", "DEBUG");
         SpringApplication.run(VulnerableApplication.class, args);
     }
 
