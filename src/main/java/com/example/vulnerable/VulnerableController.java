@@ -22,6 +22,7 @@ import org.springframework.web.util.HtmlUtils;
 import java.io.ByteArrayInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.sql.SQLException;
 
 
 /**
@@ -90,7 +91,7 @@ public class VulnerableController {
         String username = credentials.get("username");
         String password = credentials.get("password");
 
-        // Vulnerable: Direct string concatenation simulating SQL injection
+        
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
         logger.info("Login attempt for user: {}", username);
 
@@ -406,10 +407,10 @@ public class VulnerableController {
     public Map<String, Object> errorTest() {
         Map<String, Object> response = new HashMap<>();
         try {
-            throw new Exception("Database connection failed: jdbc:mysql://admin:password@localhost:3306/mydb");
-        } catch (Exception e) {
+            throw new SQLException("Database connection failed");
+        } catch (SQLException e) {
             // Vulnerable: Exposes sensitive information in error message
-            response.put("error", e.getMessage());
+            logger.error("error", e.getMessage());
             response.put("stackTrace", Arrays.toString(e.getStackTrace()));
         }
         return response;
