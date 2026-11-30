@@ -133,7 +133,10 @@ public class VulnerableController {
 
             response.put("success", true);
             response.put("output", output.toString());
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            response.put("error", e.getMessage());
+        } catch (Exception e){
             response.put("error", e.getMessage());
         }
         return response;
